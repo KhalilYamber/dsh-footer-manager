@@ -25,6 +25,7 @@ function attrValue(el, name) {
 function matches(el, sel) {
   if (!el || typeof el !== 'object') return false;
   const s = String(sel).trim();
+  if (s.includes(',')) return s.split(',').some((part) => matches(el, part));
   let i = 0;
   let tag = null;
   if (/^[a-zA-Z]/.test(s)) {
@@ -102,6 +103,7 @@ function makeEl(tag, text, cls, attrs) {
     attrs: {},
     clicked: 0,
   };
+  Object.defineProperty(el, 'parentElement', { get: () => el.parent });
   el.appendChild = function (c) { c.parent = el; el.children.push(c); return c; };
   el.removeChild = function (c) {
     const i = el.children.indexOf(c);
@@ -174,6 +176,11 @@ function createEnv(opts) {
       return out.length ? out[0] : null;
     },
     querySelectorAll(sel) { const out = []; search(head, sel, out); search(body, sel, out); return out; },
+    getElementById(id) {
+      const seen = [];
+      search(body, '[id="' + id + '"]', seen);
+      return seen[0] || null;
+    },
     addEventListener() {}, removeEventListener() {},
   };
 
