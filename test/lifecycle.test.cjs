@@ -312,14 +312,12 @@ function styleExists(env, suffix) {
   env.window.removeEventListener = (name, fn) => { if (name === 'resize') resizeHandlers.delete(fn); };
   const { comp, dispose } = applyPlugin(mod);
   const { disposers } = fx.mountFooter(rt, comp, false);
-  for (const resize of resizeHandlers) {
-    resize();
-    resize();
-  }
-  assert.equal(env.scheduler.pendingCount(), 1);
+  // v0.9.0 起不再有「测不到尺寸就退到固定浮标」的保险丝，自然也不该再挂 resize 监听或复查计时器。
+  assert.equal(resizeHandlers.size, 0);
+  assert.equal(env.scheduler.pendingCount(), 0);
   disposers.forEach((done) => done());
   assert.equal(resizeHandlers.size, 0);
   assert.equal(env.scheduler.pendingCount(), 0);
   dispose();
-  console.log('PASS: 浮动入口反复调整窗口尺寸后仍只留一个复查任务，卸载时回收');
+  console.log('PASS: 入口不再注册 resize 复查任务，卸载时也无需回收浮标监听');
 })();
